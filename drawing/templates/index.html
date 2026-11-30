@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JS Drawing Application</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #eaf0f8;
+            text-align: center;
+            margin: 0;
+        }
+
+        header {
+            background: #263b63;
+            color: white;
+            padding: 20px;
+        }
+
+        .toolbar {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            width: 85%;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #ccc;
+        }
+
+        select, button, input {
+            padding: 10px;
+            margin: 8px;
+            border-radius: 5px;
+            border: 1px solid #aaa;
+        }
+
+        button {
+            background: #263b63;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #4169a1;
+        }
+
+        canvas {
+            background: white;
+            border: 3px solid #263b63;
+            border-radius: 8px;
+            cursor: crosshair;
+            max-width: 95%;
+        }
+
+        footer {
+            margin-top: 20px;
+            padding: 15px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>JS Drawing Application</h1>
+    <p>Draw Lines, Rectangles and Circles</p>
+</header>
+
+<div class="toolbar">
+
+    <label><b>Select Shape:</b></label>
+
+    <select id="shape">
+        <option value="line">Line</option>
+        <option value="rectangle">Rectangle</option>
+        <option value="circle">Circle</option>
+    </select>
+
+    <label><b>Color:</b></label>
+    <input type="color" id="color" value="#0000ff">
+
+    <label><b>Brush Size:</b></label>
+    <select id="size">
+        <option value="2">Small</option>
+        <option value="4" selected>Medium</option>
+        <option value="7">Large</option>
+    </select>
+
+    <button onclick="clearCanvas()">Clear All</button>
+
+</div>
+
+<canvas id="canvas" width="900" height="450"></canvas>
+
+<footer>
+    <p>JavaScript-Based Drawing Application | HTML5 Canvas</p>
+</footer>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let startX, startY;
+let drawing = false;
+let savedImage;
+
+canvas.addEventListener("mousedown", function(e) {
+
+    startX = e.offsetX;
+    startY = e.offsetY;
+
+    drawing = true;
+
+    savedImage = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+    );
+
+});
+
+canvas.addEventListener("mousemove", function(e) {
+
+    if (!drawing) return;
+
+    ctx.putImageData(savedImage, 0, 0);
+
+    let endX = e.offsetX;
+    let endY = e.offsetY;
+
+    let shape = document.getElementById("shape").value;
+    let color = document.getElementById("color").value;
+    let size = document.getElementById("size").value;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+
+    if (shape === "line") {
+
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+    }
+
+    else if (shape === "rectangle") {
+
+        ctx.strokeRect(
+            startX,
+            startY,
+            endX - startX,
+            endY - startY
+        );
+
+    }
+
+    else if (shape === "circle") {
+
+        let radius = Math.sqrt(
+            Math.pow(endX - startX, 2) +
+            Math.pow(endY - startY, 2)
+        );
+
+        ctx.beginPath();
+        ctx.arc(startX, startY, radius, 0, 2 * Math.PI);
+        ctx.stroke();
+
+    }
+
+});
+
+canvas.addEventListener("mouseup", function(e) {
+
+    if (!drawing) return;
+
+    let endX = e.offsetX;
+    let endY = e.offsetY;
+
+    ctx.putImageData(savedImage, 0, 0);
+
+    let shape = document.getElementById("shape").value;
+    let color = document.getElementById("color").value;
+    let size = document.getElementById("size").value;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+
+    if (shape === "line") {
+
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+    }
+
+    else if (shape === "rectangle") {
+
+        ctx.strokeRect(startX, startY,
+            endX - startX, endY - startY);
+
+    }
+
+    else if (shape === "circle") {
+
+        let radius = Math.sqrt(
+            Math.pow(endX - startX, 2) +
+            Math.pow(endY - startY, 2)
+        );
+
+        ctx.beginPath();
+        ctx.arc(startX, startY, radius, 0, 2 * Math.PI);
+        ctx.stroke();
+
+    }
+
+    drawing = false;
+
+});
+
+canvas.addEventListener("mouseleave", function() {
+    if (drawing) {
+        drawing = false;
+    }
+});
+
+function clearCanvas() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+}
+
+</script>
+
+</body>
+</html>
+
